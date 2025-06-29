@@ -17,8 +17,8 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="cloudflare-images-migrator",
-    version="1.0.0",
-    author="Mario Quinones",
+    version="1.0.1",
+    author="Mario Lemos Quirino Neto",
     author_email="mariolqn@users.noreply.github.com",
     description="Enterprise-grade tool to migrate images to Cloudflare Images with persistent tracking and duplicate detection",
     long_description=long_description,
