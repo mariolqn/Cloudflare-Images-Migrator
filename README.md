@@ -1,6 +1,32 @@
 # Cloudflare Images Migration Tool
 
+[![PyPI version](https://badge.fury.io/py/cloudflare-images-migrator.svg)](https://badge.fury.io/py/cloudflare-images-migrator)
+[![PyPI downloads](https://img.shields.io/pypi/dm/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
+[![Python versions](https://img.shields.io/pypi/pyversions/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
+[![License](https://img.shields.io/github/license/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/issues)
+[![Last commit](https://img.shields.io/github/last-commit/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/commits/main)
+
 A powerful Python tool to automatically migrate all images in a codebase to Cloudflare Images, replacing local and external image references with optimized Cloudflare URLs.
+
+## 📦 Quick Start
+
+### Installation from PyPI (Recommended)
+
+```bash
+pip install cloudflare-images-migrator
+```
+
+### Usage
+
+```bash
+# Using the installed command
+cloudflare-images-migrator /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+
+# Or using the short alias
+cf-images-migrate /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+```
 
 ## Features
 
@@ -34,12 +60,43 @@ A powerful Python tool to automatically migrate all images in a codebase to Clou
 - **Colored Logging**: Beautiful console output with progress bars
 - **Flexible Configuration**: Environment variables, config files, or command-line options
 
-## Installation
+## 💻 Installation
 
-1. **Clone or download this repository**
+### Option 1: Install from PyPI (Recommended)
+
+```bash
+# Install the latest stable version
+pip install cloudflare-images-migrator
+
+# Or install a specific version
+pip install cloudflare-images-migrator==1.0.1
+
+# Upgrade to the latest version
+pip install --upgrade cloudflare-images-migrator
+```
+
+After installation, you can use the tool globally with:
+- `cloudflare-images-migrator` (main command)
+- `cf-images-migrate` (short alias)
+
+### Option 2: Development Installation
+
+For development or if you want to modify the source code:
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/mariolqn/Cloudflare-Images-Migrator.git
+   cd Cloudflare-Images-Migrator
+   ```
+
 2. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
+   ```
+
+3. **Run from source**:
+   ```bash
+   python main.py /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
    ```
 
 ## Prerequisites
@@ -63,25 +120,29 @@ Before using the tool, you need:
    - Add permissions: `Cloudflare Images:Edit`
    - Choose your account in "Account Resources"
 
-## Usage
+## 🚀 Usage
 
-### Basic Usage
+### Basic Usage (PyPI Installation)
 
 ```bash
-python main.py /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+# Using the main command
+cloudflare-images-migrator /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+
+# Using the short alias
+cf-images-migrate /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
 ```
 
 ### Tracking & Statistics
 
 ```bash
 # Show comprehensive statistics
-python main.py /path/to/your/codebase --show-stats
+cloudflare-images-migrator /path/to/your/codebase --show-stats
 
 # Export migration data to CSV
-python main.py /path/to/your/codebase --export-csv ./migration-data.csv
+cloudflare-images-migrator /path/to/your/codebase --export-csv ./migration-data.csv
 
 # View statistics without running migration
-python main.py --show-stats
+cloudflare-images-migrator --show-stats
 ```
 
 ### Using Environment Variables
@@ -89,7 +150,7 @@ python main.py --show-stats
 ```bash
 export CLOUDFLARE_ACCOUNT_ID="your_account_id"
 export CLOUDFLARE_API_TOKEN="your_api_token"
-python main.py /path/to/your/codebase
+cloudflare-images-migrator /path/to/your/codebase
 ```
 
 ### Using Configuration File
@@ -107,7 +168,19 @@ batch_size: 10
 Then run:
 
 ```bash
-python main.py /path/to/your/codebase --config-file config.yaml
+cloudflare-images-migrator /path/to/your/codebase --config-file config.yaml
+```
+
+### Development Usage (Source Installation)
+
+If you're running from source code:
+
+```bash
+# Basic usage
+python main.py /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+
+# With statistics
+python main.py /path/to/your/codebase --show-stats
 ```
 
 ## Command Line Options
@@ -126,50 +199,64 @@ python main.py /path/to/your/codebase --config-file config.yaml
 | `--show-stats` | Display comprehensive statistics | False |
 | `--export-csv` | Export migration data to CSV file | None |
 
-## Examples
+## 📚 Examples
 
-### Tracking & Statistics Examples
+### Using PyPI Installation
+
+#### Tracking & Statistics Examples
 ```bash
 # View comprehensive statistics
-python main.py --show-stats
+cloudflare-images-migrator --show-stats
 
 # Export migration history to CSV
-python main.py --export-csv ./my-migration-data.csv
+cloudflare-images-migrator --export-csv ./my-migration-data.csv
 
 # Run migration with statistics display
-python main.py ./my-website --show-stats --verbose
+cloudflare-images-migrator ./my-website --show-stats --verbose
 ```
 
-### Dry Run (Preview Changes)
+#### Dry Run (Preview Changes)
 ```bash
-python main.py ./my-website --dry-run --verbose
+cloudflare-images-migrator ./my-website --dry-run --verbose
 ```
 
-### Process Specific File Types
+#### Process Specific File Types
 ```bash
-python main.py ./project --file-types=".html,.css,.js"
+cloudflare-images-migrator ./project --file-types=".html,.css,.js"
 ```
 
-### Exclude Directories
+#### Exclude Directories
 ```bash
-python main.py ./app --exclude-dirs="node_modules,dist,build"
+cloudflare-images-migrator ./app --exclude-dirs="node_modules,dist,build"
 ```
 
-### Process Zip File
+#### Process Zip File
 ```bash
-python main.py ./website-backup.zip --output-dir ./migrated-website
+cloudflare-images-migrator ./website-backup.zip --output-dir ./migrated-website
 ```
 
-### Enterprise Security Examples
+#### Enterprise Security Examples
 ```bash
 # Maximum security with audit report
-python main.py ./project --security-level enterprise --generate-security-report
+cloudflare-images-migrator ./project --security-level enterprise --generate-security-report
 
 # Premium quality optimization
-python main.py ./images --optimization-level aggressive --security-level enterprise
+cloudflare-images-migrator ./images --optimization-level aggressive --security-level enterprise
 
 # Compliance-focused migration with tracking
-python main.py ./app --security-level enterprise --backup --verbose --show-stats
+cloudflare-images-migrator ./app --security-level enterprise --backup --verbose --show-stats
+```
+
+### Using Development Installation
+
+For those running from source, replace `cloudflare-images-migrator` with `python main.py` in all the above examples:
+
+```bash
+# Example: Dry run from source
+python main.py ./my-website --dry-run --verbose
+
+# Example: Statistics from source  
+python main.py --show-stats
 ```
 
 ## Supported File Types
@@ -361,14 +448,17 @@ Total Statistics (All Sessions):
 ### Advanced Troubleshooting
 
 ```bash
-# View detailed statistics
-python main.py --show-stats --verbose
+# View detailed statistics (PyPI installation)
+cloudflare-images-migrator --show-stats --verbose
 
 # Export data for analysis
-python main.py --export-csv debug-data.csv
+cloudflare-images-migrator --export-csv debug-data.csv
 
 # Check database status
-python main.py --show-stats  # Shows database statistics
+cloudflare-images-migrator --show-stats  # Shows database statistics
+
+# If running from source:
+python main.py --show-stats --verbose
 ```
 
 ### Getting Help
@@ -406,6 +496,41 @@ The tool creates a `cloudflare_images.db` SQLite database to track:
 - Contains no sensitive data (API tokens, personal info)
 - Safe to backup and share for analysis
 
+## 📦 PyPI Package Information
+
+This project is available on the Python Package Index (PyPI):
+
+- **Package Name**: [`cloudflare-images-migrator`](https://pypi.org/project/cloudflare-images-migrator/)
+- **Latest Version**: [![PyPI version](https://badge.fury.io/py/cloudflare-images-migrator.svg)](https://badge.fury.io/py/cloudflare-images-migrator)
+- **Downloads**: [![PyPI downloads](https://img.shields.io/pypi/dm/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
+- **Python Support**: Python 3.8+
+- **License**: MIT License
+
+### Installation Commands
+```bash
+# Latest stable version
+pip install cloudflare-images-migrator
+
+# Specific version
+pip install cloudflare-images-migrator==1.0.1
+
+# Development version from GitHub
+pip install git+https://github.com/mariolqn/Cloudflare-Images-Migrator.git
+```
+
+### Console Commands
+After installation, these commands become available globally:
+- `cloudflare-images-migrator` - Main command
+- `cf-images-migrate` - Shorter alias
+
+## 🔗 Project Links
+
+- **PyPI Package**: https://pypi.org/project/cloudflare-images-migrator/
+- **GitHub Repository**: https://github.com/mariolqn/Cloudflare-Images-Migrator
+- **Issues & Bug Reports**: https://github.com/mariolqn/Cloudflare-Images-Migrator/issues
+- **Documentation**: This README file
+- **License**: [MIT License](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE)
+
 ## Contributing
 
 This tool is designed to be extensible:
@@ -415,8 +540,20 @@ This tool is designed to be extensible:
 - Add new utility functions in `src/utils.py`
 - Enhance tracking features in `src/image_tracker.py`
 
-## License
+## 📄 License
 
-This project is provided as-is for educational and practical use.
+This project is licensed under the MIT License - see the [LICENSE](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Built for the Cloudflare Images community
+- Supports enterprise-grade migrations with tracking and security
+- Available on PyPI for easy installation worldwide
 
 ---
+
+**Made with ❤️ by [Mario Lemos Quirino Neto](https://github.com/mariolqn)**
+
+⭐ **Star this repository if you find it useful!**  
+📦 **Available on PyPI**: `pip install cloudflare-images-migrator`  
+🐛 **Report issues**: [GitHub Issues](https://github.com/mariolqn/Cloudflare-Images-Migrator/issues)
