@@ -420,5 +420,3 @@ This tool is designed to be extensible:
 This project is provided as-is for educational and practical use.
 
 ---
-
-**Made with ❤️ for the Cloudflare Images community** 
