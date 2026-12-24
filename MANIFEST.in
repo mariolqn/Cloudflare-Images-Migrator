@@ -1,13 +1,2 @@
-include README.md
-include LICENSE
-include requirements.txt
-include config.yaml.example
-include ENTERPRISE_FEATURES.md
-recursive-include src *.py
-global-exclude *.pyc
-global-exclude __pycache__
-global-exclude .git*
-global-exclude *.db
-global-exclude *.csv
-global-exclude test_project/*
-global-exclude audit/* 
+include main.py config.yaml.example requirements.txt
+recursive-include tests *.py

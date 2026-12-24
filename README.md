@@ -1,559 +1,153 @@
-# Cloudflare Images Migration Tool
+# Cloudflare Images Migrator
 
-[![PyPI version](https://badge.fury.io/py/cloudflare-images-migrator.svg)](https://badge.fury.io/py/cloudflare-images-migrator)
-[![PyPI downloads](https://img.shields.io/pypi/dm/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
-[![Python versions](https://img.shields.io/pypi/pyversions/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
-[![License](https://img.shields.io/github/license/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/issues)
-[![Last commit](https://img.shields.io/github/last-commit/mariolqn/Cloudflare-Images-Migrator.svg)](https://github.com/mariolqn/Cloudflare-Images-Migrator/commits/main)
+Move images referenced by a website to [Cloudflare Images](https://developers.cloudflare.com/images/) and update the references in place or in a separate copy. Preview a directory or ZIP offline, review the plan, then upload each distinct local image once.
 
-A powerful Python tool to automatically migrate all images in a codebase to Cloudflare Images, replacing local and external image references with optimized Cloudflare URLs.
+A public migration changes just the URL. The rest of the document stays byte-for-byte intact.
 
-## 📦 Quick Start
-
-### Installation from PyPI (Recommended)
-
-```bash
-pip install cloudflare-images-migrator
+```diff
+-<img src="./photos/harbor.jpg" alt="Fishing boats at sunrise" loading="lazy">
++<img src="https://imagedelivery.net/<account-hash>/<image-id>/public" alt="Fishing boats at sunrise" loading="lazy">
 ```
 
-### Usage
+**Private photos?** [Use signed delivery](#private-photos) to write stable application routes and generate short-lived links when a viewer opens the page.
 
-```bash
-# Using the installed command
-cloudflare-images-migrator /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+## Quick start
 
-# Or using the short alias
-cf-images-migrate /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+This README covers the 2.x development version in this repository. Install from the checkout with Python 3.11 or later. The [1.x package on PyPI](https://pypi.org/project/cloudflare-images-migrator/) has a different CLI.
+
+```sh
+git clone https://github.com/mariolqn/Cloudflare-Images-Migrator.git
+cd Cloudflare-Images-Migrator
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+
+cf-images-migrate ../site --verbose
 ```
 
-## Features
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. Both `cloudflare-images-migrator` and `cf-images-migrate` run the same command.
 
-### 🔒 **Enterprise Security & Quality**
-- **Advanced Threat Detection**: Multi-layer security validation with malware scanning
-- **File Signature Verification**: Magic byte validation and MIME type checking  
-- **Content Security Scanning**: Deep analysis for malicious patterns and XSS threats
-- **URL Security Validation**: HTTPS enforcement and domain reputation checking
-- **EXIF Data Sanitization**: Removes potentially sensitive metadata
-- **Rate Limiting Protection**: Prevents abuse and ensures compliance
-- **Premium Image Optimization**: AI-powered quality enhancement and compression
-- **Responsive Variants**: Automatic generation of multiple image sizes
-- **Enterprise Audit Logging**: SOX, GDPR, HIPAA, PCI DSS compliance support
+**Preview is the default.** It resolves paths, validates local images and reports skips without credentials, network requests or persistent output. Add `--strict` to stop on reported skips.
 
-### 📊 **Enterprise Tracking & Deduplication**
-- **Persistent Duplicate Detection**: Never re-uploads the same image across sessions
-- **Comprehensive Tracking Database**: SQLite database with full metadata storage
-- **CSV Export Support**: Export migration data for spreadsheet analysis
-- **Session Tracking**: Unique migration IDs for audit trails
-- **Cross-Session Statistics**: Performance metrics across multiple runs
-- **Multi-Level Duplicate Detection**: File hash, URL hash, and path matching
-- **Cloudflare Library Integration**: Checks existing images before uploading
+For a public migration, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in your environment. Use an [API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) scoped to the target account with **Images Write** permission. The CLI checks the account's [named variants](https://developers.cloudflare.com/images/optimization/hosted-images/create-variants/) before uploading.
 
-### 🚀 **Core Migration Features**  
-- **Enhanced Image Detection**: Finds badges, GitHub assets, CDN images, and traditional formats
-- **Multi-Format Parsing**: Supports HTML, CSS, JavaScript, TypeScript, Markdown, JSON, and more
-- **Batch Processing**: Efficiently uploads multiple images with progress tracking
-- **Smart Deduplication**: Avoids duplicate uploads using content hashing
-- **Zip Support**: Works with both directories and zip files
-- **Safe Operation**: Creates backups and supports dry-run mode
-- **Colored Logging**: Beautiful console output with progress bars
-- **Flexible Configuration**: Environment variables, config files, or command-line options
+```sh
+# Keep the original project intact and inspect the result before deploying.
+cf-images-migrate ../site --apply --output-dir ../site-migrated
 
-## 💻 Installation
+# Alternatively, edit the original documents and keep a backup.
+cf-images-migrate ../site --apply
 
-### Option 1: Install from PyPI (Recommended)
-
-```bash
-# Install the latest stable version
-pip install cloudflare-images-migrator
-
-# Or install a specific version
-pip install cloudflare-images-migrator==1.0.1
-
-# Upgrade to the latest version
-pip install --upgrade cloudflare-images-migrator
+# An archive always produces a separate directory, here ../site_migrated.
+cf-images-migrate ../site.zip --apply
 ```
 
-After installation, you can use the tool globally with:
-- `cloudflare-images-migrator` (main command)
-- `cf-images-migrate` (short alias)
+Cloudflare storage and delivery charges may apply. The migrator never deletes your original images or changes account settings.
 
-### Option 2: Development Installation
+## Private photos
 
-For development or if you want to modify the source code:
+Cloudflare distinguishes the **API token** used for uploads from the **Images signing key** used by your backend. Keep both in server-side secrets. Only the backend needs the signing key.
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/mariolqn/Cloudflare-Images-Migrator.git
-   cd Cloudflare-Images-Migrator
-   ```
+1. Check **every** variant in the account. An [always-public variant](https://developers.cloudflare.com/images/optimization/hosted-images/serve-private-images/) can expose a private image by ID. Private mode stops before upload if it finds one.
+2. Choose an authenticated route in your application. The example below uses `/media`.
+3. Save the manifest outside the website. Your application uses it to look up the unsigned delivery URL for an authorized viewer.
 
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run from source**:
-   ```bash
-   python main.py /path/to/your/project --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
-   ```
-
-## Prerequisites
-
-Before using the tool, you need:
-
-1. **Cloudflare Account ID**: Found in your Cloudflare dashboard
-2. **Cloudflare API Token**: Create one with Images permissions
-
-### Getting Your Credentials
-
-1. **Account ID**: 
-   - Go to [Cloudflare Dashboard](https://dash.cloudflare.com/)
-   - Select your account
-   - Find "Account ID" in the right sidebar
-
-2. **API Token**:
-   - Go to [Cloudflare API Tokens](https://dash.cloudflare.com/profile/api-tokens)
-   - Click "Create Token"
-   - Use "Custom token" template
-   - Add permissions: `Cloudflare Images:Edit`
-   - Choose your account in "Account Resources"
-
-## 🚀 Usage
-
-### Basic Usage (PyPI Installation)
-
-```bash
-# Using the main command
-cloudflare-images-migrator /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
-
-# Using the short alias
-cf-images-migrate /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
+```sh
+cf-images-migrate ../site --apply --private --private-prefix /media \
+  --manifest ../photos.cf-images.json --output-dir ../private-site
 ```
 
-### Tracking & Statistics
+The migrator requests `requireSignedURLs=true` with a Cloudflare-generated ID and verifies the returned visibility. It rewrites each reference to `/media/<image-id>/<variant>`. **You must implement this route.** A static hosting service alone cannot authorize viewers or refresh expired links.
 
-```bash
-# Show comprehensive statistics
-cloudflare-images-migrator /path/to/your/codebase --show-stats
+For example, after loading the manifest on the server, call this helper from the route. Supply your application's access check as `can_view`.
 
-# Export migration data to CSV
-cloudflare-images-migrator /path/to/your/codebase --export-csv ./migration-data.csv
+```python
+import os
 
-# View statistics without running migration
-cloudflare-images-migrator --show-stats
+from cloudflare_images_migrator import sign_url
+
+
+def photo_redirect(manifest, viewer, image_id, variant, can_view):
+    image = manifest["images"].get(image_id)
+    if not manifest["private"] or not image or not can_view(viewer, image_id):
+        raise PermissionError
+    if image["url"].rsplit("/", 1)[-1] != variant:
+        raise PermissionError
+    return sign_url(image["url"], os.environ["CLOUDFLARE_IMAGES_SIGNING_KEY"], ttl=300)
 ```
 
-### Using Environment Variables
+Return the URL in a redirect with `Cache-Control: private, no-store`. Deny access on `PermissionError`. Anyone holding the signed URL can use it until expiry. Avoid logging it or signing user-supplied URLs. For a manual check, `cf-images-migrate --sign-url "$DELIVERY_URL" --ttl 60` prints a bearer link to your terminal.
 
-```bash
-export CLOUDFLARE_ACCOUNT_ID="your_account_id"
-export CLOUDFLARE_API_TOKEN="your_api_token"
-cloudflare-images-migrator /path/to/your/codebase
+To upload without editing any references, use `--private --manifest-only --manifest ../photos.cf-images.json --apply` with a source path.
+
+> **Protect the originals too.** The source tree and output copies still contain the original files. Exclude them from public deployment. Private uploads leave any already-public copies, remote origins and existing Cloudflare URLs unchanged.
+
+## Choose what to migrate
+
+| Input | Recognized references |
+| --- | --- |
+| HTML, XHTML, XML | Image sources, `srcset`, video posters, SVG image links, inline styles and style blocks |
+| CSS, Sass, SCSS, Less | Quoted and unquoted `url(...)` values |
+| Markdown | Inline images, labeled image definitions and embedded HTML images |
+| JavaScript, TypeScript, JSX, TSX, JSON, YAML | Static quoted image paths, including ordinary JSX image sources |
+
+The scanner edits exact spans in UTF-8 files. It preserves line endings, repeated references and relative-path context. It uses lightweight syntax rules, so review the diff in projects with generated code, templates or bundler-specific imports. It does not execute JavaScript or resolve framework aliases.
+
+```sh
+# Resolve /photos/a.jpg against ../site/public/photos/a.jpg.
+cf-images-migrate ../site --web-root public --file-types html,css,tsx --exclude-dirs fixtures
+
+# Preview an external origin. Repeat --allow-host for each trusted host.
+cf-images-migrate ../site --allow-host static.example.org --verbose
+
+# Load explicit YAML settings. CLI options take precedence.
+cf-images-migrate ../site --config-file config.yaml.example
 ```
 
-### Using Configuration File
+- **Local paths** resolve relative to the referring file. A leading slash starts at the project root or `--web-root`. Local cache-busting queries are dropped. Hidden directories, common build trees and symlinks are excluded. Escaping paths and linked image files are rejected.
+- **Remote URLs** are disabled by default. With `--allow-host`, Cloudflare fetches the original URL directly. Only exact HTTPS hostnames without credentials, ports, queries or fragments are eligible. Remote bytes bypass local validation and metadata removal. Import only trusted public origins. Remote URLs are deduplicated within one run because their contents can change.
+- **Local images** support JPEG, PNG, WebP and GIF. The default preserves original bytes when possible. Detected EXIF, XMP, comments and similar metadata trigger re-encoding for static JPEG, PNG and WebP. Orientation is applied before stripping metadata. GIFs and animations with detected metadata are rejected. Review sensitive material separately, including filenames, visible content and color profiles.
+- **Optional processing** includes `--allow-svg` for a restricted subset of static local artwork and `--optimization-level balanced` for smaller uploads. JPEG and WebP re-encoding can be lossy. The tool never flattens animations or overwrites the local image.
+- **Limits** are 10 MB per image, 1 MB per SVG, 12,000 pixels per dimension, 40 MP per frame, 100 MP total and 1,000 frames. Text files are limited to 8 MB. ZIPs must use stored or deflated entries with at most 20,000 members and 512 MB compressed and expanded. See [Cloudflare's limits](https://developers.cloudflare.com/images/get-started/limits/).
 
-Create a `config.yaml` file:
+Run `cf-images-migrate --help` for the complete option list or start with [config.yaml.example](config.yaml.example). Configuration files cannot enable uploads or contain credentials.
 
-```yaml
-account_id: "your_account_id"
-api_token: "your_api_token"
-dry_run: false
-backup: true
-batch_size: 10
+## Performance and recovery
+
+The CLI groups local images by the SHA-256 digest of the upload bytes. It uses one HTTP connection pool, four workers and a shared budget of three requests per second after an initial burst. Tune `--workers` and `--rate` separately. Other applications may share your [Cloudflare API quota](https://developers.cloudflare.com/fundamentals/api/reference/limits/).
+
+The SQLite cache lives in `$XDG_CACHE_HOME/cloudflare-images-migrator/v2.sqlite3` or under `~/.cache`. Entries are scoped by account and visibility. Each hit is checked against Cloudflare for the requested variant and access setting. A missing image is re-uploaded. No full account listing is needed.
+
+| Goal | Option |
+| --- | --- |
+| Inspect cache counts without uploading | `cf-images-migrate --show-stats` |
+| Choose a cache or keep state in memory | `--cache PATH` or `--no-cache` |
+| Collect image IDs, source aliases and unsigned URLs | `--manifest PATH` |
+| Export IDs, unsigned URLs, visibility and reference counts | `--export-csv PATH` |
+| Adjust retry count and network timeout | `--retries 3 --timeout 30` |
+
+Use new paths outside the project for reports and output directories. Treat manifests as private. They contain project-relative paths. Remote sources are represented by URL digests.
+
+If an upload fails, the CLI exits before editing documents. Successful uploads can remain in Cloudflare. Re-run with the same cache to reuse confirmed local uploads. Check the dashboard after an ambiguous POST failure, since the CLI avoids automatically replaying an upload that may have succeeded.
+
+In-place runs save changed documents in a sibling `.cf-images-backup-*` directory, stage replacements, check for concurrent edits and replace each file atomically. A write failure triggers rollback. Restore a completed migration by copying the backup tree over the project. `--no-backup` discards recovery copies after success. Keep the project idle while migrating and use version control for crash recovery.
+
+## Upgrading from 1.x
+
+- Add `--apply` to automation that should write changes. Move tokens out of command lines, YAML and automatically loaded `.env` files.
+- Start with the new configuration example. The old security tiers, compliance reports and unscoped tracking database are retired. A first run can upload images previously tracked by 1.x.
+- Check the selected variant and explicitly allow any remote origins. The account hash comes from Cloudflare's returned delivery URL.
+
+## Development
+
+```sh
+python -m pip install -e '.[dev]'
+ruff check .
+ruff format --check .
+python -m unittest discover -v
+python -m build
 ```
 
-Then run:
+The tests use temporary projects and an in-memory HTTP transport. They require no account or network access.
 
-```bash
-cloudflare-images-migrator /path/to/your/codebase --config-file config.yaml
-```
-
-### Development Usage (Source Installation)
-
-If you're running from source code:
-
-```bash
-# Basic usage
-python main.py /path/to/your/codebase --account-id YOUR_ACCOUNT_ID --api-token YOUR_API_TOKEN
-
-# With statistics
-python main.py /path/to/your/codebase --show-stats
-```
-
-## Command Line Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--account-id` | Cloudflare Account ID | Required |
-| `--api-token` | Cloudflare API Token | Required |
-| `--output-dir` | Output directory for results | Auto-generated |
-| `--dry-run` | Preview changes without making them | False |
-| `--backup/--no-backup` | Create backup before modifying | True |
-| `--config-file` | Path to configuration file | None |
-| `--verbose, -v` | Enable verbose logging | False |
-| `--file-types` | Comma-separated file extensions | Auto-detected |
-| `--exclude-dirs` | Comma-separated directories to exclude | Common build dirs |
-| `--show-stats` | Display comprehensive statistics | False |
-| `--export-csv` | Export migration data to CSV file | None |
-
-## 📚 Examples
-
-### Using PyPI Installation
-
-#### Tracking & Statistics Examples
-```bash
-# View comprehensive statistics
-cloudflare-images-migrator --show-stats
-
-# Export migration history to CSV
-cloudflare-images-migrator --export-csv ./my-migration-data.csv
-
-# Run migration with statistics display
-cloudflare-images-migrator ./my-website --show-stats --verbose
-```
-
-#### Dry Run (Preview Changes)
-```bash
-cloudflare-images-migrator ./my-website --dry-run --verbose
-```
-
-#### Process Specific File Types
-```bash
-cloudflare-images-migrator ./project --file-types=".html,.css,.js"
-```
-
-#### Exclude Directories
-```bash
-cloudflare-images-migrator ./app --exclude-dirs="node_modules,dist,build"
-```
-
-#### Process Zip File
-```bash
-cloudflare-images-migrator ./website-backup.zip --output-dir ./migrated-website
-```
-
-#### Enterprise Security Examples
-```bash
-# Maximum security with audit report
-cloudflare-images-migrator ./project --security-level enterprise --generate-security-report
-
-# Premium quality optimization
-cloudflare-images-migrator ./images --optimization-level aggressive --security-level enterprise
-
-# Compliance-focused migration with tracking
-cloudflare-images-migrator ./app --security-level enterprise --backup --verbose --show-stats
-```
-
-### Using Development Installation
-
-For those running from source, replace `cloudflare-images-migrator` with `python main.py` in all the above examples:
-
-```bash
-# Example: Dry run from source
-python main.py ./my-website --dry-run --verbose
-
-# Example: Statistics from source  
-python main.py --show-stats
-```
-
-## Supported File Types
-
-The tool automatically detects and processes these file types:
-
-- **Web Files**: `.html`, `.htm`, `.css`, `.js`, `.jsx`, `.ts`, `.tsx`
-- **Documentation**: `.md`, `.markdown`
-- **Configuration**: `.json`, `.xml`, `.yaml`, `.yml`
-- **Stylesheets**: `.scss`, `.sass`, `.less`
-
-## Enhanced Image Detection
-
-The tool now detects a wide variety of image types:
-
-### **Traditional Images**
-- PNG, JPEG, GIF, WebP, SVG, BMP, ICO with file extensions
-
-### **Badge Services**
-- Shield.io badges (`img.shields.io`)
-- GitHub status badges
-- NPM badges
-- Travis CI badges
-- And many more badge services
-
-### **GitHub Assets**
-- GitHub raw content (`raw.githubusercontent.com`)
-- GitHub user content (`user-images.githubusercontent.com`)
-- GitHub assets (`github.com/*/assets/`)
-
-### **CDN Images**
-- Images served from CDNs without traditional extensions
-- Image-like paths (containing 'icon', 'logo', 'banner', etc.)
-- URLs with image-like query parameters
-
-## Supported Image Formats
-
-- PNG, JPEG, GIF, WebP, SVG, BMP, ICO
-- Maximum file size: 10MB
-- Maximum dimensions: 12,000 pixels
-- Maximum area: 100 megapixels
-
-## Configuration File Format
-
-Create a `config.yaml` file with these options:
-
-```yaml
-# Required
-account_id: "your_cloudflare_account_id"
-api_token: "your_cloudflare_api_token"
-
-# Optional
-dry_run: false
-backup: true
-batch_size: 10
-retry_count: 3
-timeout: 30
-
-# File processing
-file_types:
-  - ".html"
-  - ".css"
-  - ".js"
-  - ".jsx"
-  - ".ts"
-  - ".tsx"
-  - ".md"
-  - ".json"
-
-exclude_dirs:
-  - "node_modules"
-  - ".git"
-  - "dist"
-  - "build"
-```
-
-## How It Works
-
-1. **📁 Preparation**: Extracts zip files if needed, creates backups
-2. **🔍 Enhanced Scanning**: Recursively scans files for all types of image references
-3. **🎯 Duplicate Detection**: Checks against existing Cloudflare Images and local database
-4. **🚀 Smart Upload**: Uploads only new, unique images to Cloudflare Images
-5. **📊 Tracking**: Records all metadata in persistent SQLite database
-6. **✏️ Replacement**: Replaces old references with Cloudflare URLs
-7. **📋 Comprehensive Report**: Provides detailed migration statistics and history
-
-## Tracking & Statistics
-
-### **Migration Database**
-The tool maintains a persistent SQLite database (`cloudflare_images.db`) that tracks:
-- Every image processed across all sessions
-- File metadata (size, dimensions, format, quality)
-- Upload timestamps and session IDs
-- Cloudflare URLs and variants
-- File hashes for duplicate detection
-- Performance metrics and statistics
-
-### **Statistics Display**
-Use `--show-stats` to see:
-- **Session Statistics**: Current migration metrics
-- **Total Statistics**: All-time migration history
-- **Performance Metrics**: Average upload times, success rates
-- **Duplicate Prevention**: Images skipped due to existing uploads
-- **Size Optimization**: Compression ratios and savings
-
-### **CSV Export**
-Export your migration data with `--export-csv filename.csv`:
-- Complete migration history
-- File metadata and performance metrics
-- Timestamps and session tracking
-- Cloudflare URLs and variants
-- Perfect for reporting and analysis
-
-## Output
-
-### **Enhanced Output Example**
-
-```
-15:30:45 - INFO - Starting migration of: ./my-website
-15:30:45 - INFO - ✓ Successfully connected to Cloudflare Images API
-15:30:45 - INFO - ✓ Loaded 1,250 existing Cloudflare Images for duplicate detection
-15:30:45 - INFO - ✓ Connected to tracking database (3,847 images tracked)
-15:30:45 - INFO - Created backup: ./my-website_backup
-15:30:45 - INFO - Phase 1: Enhanced scanning for image references...
-Scanning files: 100%|██████████| 150/150 [00:02<00:00, 75.0it/s]
-15:30:47 - INFO - Found 156 image references (45 unique, 111 duplicates)
-15:30:47 - INFO - Phase 2: Smart uploading with duplicate detection...
-Uploading images: 100%|██████████| 23/23 [00:15<00:00, 1.5it/s]
-15:31:02 - INFO - Upload complete: 23/23 images uploaded (100.0% success rate)
-15:31:02 - INFO - Phase 3: Replacing image references in code...
-Modifying files: 100%|██████████| 12/12 [00:01<00:00, 10.0it/s]
-
-==================================================
-Migration Summary
-==================================================
-Files processed: 150
-Images found: 156 (45 unique, 111 duplicates)
-Images uploaded: 23 (0 skipped as duplicates)
-Files modified: 12
-URLs replaced: 156
-Average file size reduction: 45.2%
-Time elapsed: 0:00:17
-
-Session Statistics:
-- New images uploaded: 23
-- Duplicate images skipped: 0
-- Security threats blocked: 0
-- Quality optimizations applied: 23
-
-Total Statistics (All Sessions):
-- Total images tracked: 3,870
-- Total migrations completed: 47
-- Total file size saved: 2.3 GB
-- Average success rate: 99.2%
-==================================================
-
-✓ Tracking data saved to: cloudflare_images.db
-✓ Migration completed successfully!
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **"Failed to connect to Cloudflare Images API"**
-   - Check your account ID and API token
-   - Ensure API token has Images permissions
-   - Verify internet connection
-
-2. **"Database locked" errors**
-   - Ensure no other migration processes are running
-   - Check database file permissions
-   - Consider running with `--verbose` for more details
-
-3. **"File too large" errors**
-   - Cloudflare Images has a 10MB limit per image
-   - Consider optimizing large images before migration
-
-4. **"No image references found"**
-   - Check if file types are supported
-   - Use `--verbose` to see detailed scanning logs
-   - Verify exclude directories aren't too broad
-
-5. **Duplicate detection issues**
-   - Check if images were previously uploaded with different settings
-   - Use `--show-stats` to see duplicate detection statistics
-   - Consider clearing the tracking database if needed
-
-### Advanced Troubleshooting
-
-```bash
-# View detailed statistics (PyPI installation)
-cloudflare-images-migrator --show-stats --verbose
-
-# Export data for analysis
-cloudflare-images-migrator --export-csv debug-data.csv
-
-# Check database status
-cloudflare-images-migrator --show-stats  # Shows database statistics
-
-# If running from source:
-python main.py --show-stats --verbose
-```
-
-### Getting Help
-
-- Use `--verbose` flag for detailed logging
-- Check the generated log file for full operation details
-- Use `--show-stats` to understand tracking database status
-- Export CSV data for external analysis
-
-## Environment Variables
-
-You can set these environment variables instead of using command-line options:
-
-- `CLOUDFLARE_ACCOUNT_ID` or `CF_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN` or `CF_API_TOKEN`
-
-## Security Notes
-
-- Never commit API tokens to version control
-- Use environment variables or config files with proper permissions
-- The tool only reads from source files and uploads to Cloudflare
-- Backups are created locally for safety
-- Tracking database contains metadata only, no sensitive data
-
-## Database Management
-
-The tool creates a `cloudflare_images.db` SQLite database to track:
-- All processed images and their metadata
-- Migration sessions and timestamps
-- Duplicate detection hashes
-- Performance statistics
-
-### Database Location
-- Default: `./cloudflare_images.db` in the current directory
-- Contains no sensitive data (API tokens, personal info)
-- Safe to backup and share for analysis
-
-## 📦 PyPI Package Information
-
-This project is available on the Python Package Index (PyPI):
-
-- **Package Name**: [`cloudflare-images-migrator`](https://pypi.org/project/cloudflare-images-migrator/)
-- **Latest Version**: [![PyPI version](https://badge.fury.io/py/cloudflare-images-migrator.svg)](https://badge.fury.io/py/cloudflare-images-migrator)
-- **Downloads**: [![PyPI downloads](https://img.shields.io/pypi/dm/cloudflare-images-migrator.svg)](https://pypi.org/project/cloudflare-images-migrator/)
-- **Python Support**: Python 3.8+
-- **License**: MIT License
-
-### Installation Commands
-```bash
-# Latest stable version
-pip install cloudflare-images-migrator
-
-# Specific version
-pip install cloudflare-images-migrator==1.0.1
-
-# Development version from GitHub
-pip install git+https://github.com/mariolqn/Cloudflare-Images-Migrator.git
-```
-
-### Console Commands
-After installation, these commands become available globally:
-- `cloudflare-images-migrator` - Main command
-- `cf-images-migrate` - Shorter alias
-
-## 🔗 Project Links
-
-- **PyPI Package**: https://pypi.org/project/cloudflare-images-migrator/
-- **GitHub Repository**: https://github.com/mariolqn/Cloudflare-Images-Migrator
-- **Issues & Bug Reports**: https://github.com/mariolqn/Cloudflare-Images-Migrator/issues
-- **Documentation**: This README file
-- **License**: [MIT License](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE)
-
-## Contributing
-
-This tool is designed to be extensible:
-
-- Add new file type parsers in `src/parsers.py`
-- Extend configuration options in `src/config.py`
-- Add new utility functions in `src/utils.py`
-- Enhance tracking features in `src/image_tracker.py`
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built for the Cloudflare Images community
-- Supports enterprise-grade migrations with tracking and security
-- Available on PyPI for easy installation worldwide
-
----
-
-**Made with ❤️ by [Mario Lemos Quirino Neto](https://github.com/mariolqn)**
-
-⭐ **Star this repository if you find it useful!**  
-📦 **Available on PyPI**: `pip install cloudflare-images-migrator`  
-🐛 **Report issues**: [GitHub Issues](https://github.com/mariolqn/Cloudflare-Images-Migrator/issues)
+[MIT license](LICENSE) · Independent project by Mario Lemos Quirino Neto

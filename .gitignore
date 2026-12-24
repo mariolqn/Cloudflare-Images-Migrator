@@ -61,4 +61,19 @@ Thumbs.db
 # Test files
 test_project/
 test_*.html
-test_*.txt 
+test_*.txt
+
+# Local credentials and migration state
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+cloudflare_images.csv
+audit/
+.cf-images-*
+*.cf-images.json
+*.cf-images.csv
+.coverage*
+.pytest_cache/
+.ruff_cache/
