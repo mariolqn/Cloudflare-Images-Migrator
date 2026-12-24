@@ -197,8 +197,10 @@ def parse(argv=None):
     args.account_id = (
         args.account_id or os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID", "")
     ).lower()
-    base = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
-    args.cache = (
-        None if args.no_cache else args.cache or base / "cloudflare-images-migrator" / "v2.sqlite3"
-    )
+    if args.cache is None and not args.no_cache and (args.apply or args.show_stats):
+        try:
+            base = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
+        except RuntimeError as exc:
+            raise MigrationError("No home directory. Set --cache PATH or use --no-cache.") from exc
+        args.cache = base / "cloudflare-images-migrator" / "v2.sqlite3"
     return args

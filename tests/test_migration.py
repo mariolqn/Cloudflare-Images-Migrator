@@ -409,3 +409,13 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(peak, 2)
         self.assertEqual(len(self.results), 4)
         self.assertEqual(self.doc.read_text().count("imagedelivery.net/"), 200)
+
+    def test_preview_and_explicit_cache_do_not_need_a_home_directory(self):
+        with (
+            patch.dict(os.environ, {}, clear=True),
+            patch.object(Path, "home", side_effect=RuntimeError),
+        ):
+            self.invoke()
+            self.invoke("--show-stats", "--cache", self.cache, source=False)
+            self.invoke("--show-stats", "--no-cache", source=False)
+            self.assertIn("--no-cache", self.invoke("--show-stats", source=False, expected=1))

@@ -140,12 +140,21 @@ class FilesystemTests(unittest.TestCase):
         link = zipfile.ZipInfo("link")
         link.external_attr = (stat.S_IFLNK | 0o777) << 16
         for name in ["../bad", "/bad", "drive:file", "dir\\bad", "Ok", "NUL.txt", link]:
-            with zipfile.ZipFile(archive, "w") as z:
-                z.writestr("ok", "content")
-                z.writestr(name, "ignored")
-            with self.assertRaises(MigrationError):
-                extract(archive, self.root)
-            self.assertFalse(list(self.root.iterdir()))
+            with self.subTest(name=name):
+                # zipfile normalizes backslashes to slashes when writing on Windows.
+                # Set the member name after construction to preserve the on-disk input.
+                item = zipfile.ZipInfo()
+                if isinstance(name, str):
+                    item.filename = name
+                else:
+                    item = name
+                with zipfile.ZipFile(archive, "w") as z:
+                    z.writestr("ok", "content")
+                    z.writestr(item, "ignored")
+                self.assertIn(item.filename.encode(), archive.read_bytes())
+                with self.assertRaises(MigrationError):
+                    extract(archive, self.root)
+                self.assertFalse(list(self.root.iterdir()))
         self.assertFalse((self.parent / "bad").exists())
 
     def test_zip_size_and_entry_limits(self):
