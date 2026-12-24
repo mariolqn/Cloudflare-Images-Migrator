@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cloudflare-images-migrator"
-version = "2.0.0.dev0"
+version = "2.0.0"
 description = "Preview, upload and rewrite image references for Cloudflare Images."
 authors = [{name = "Mario Lemos Quirino Neto"}]
 license = "MIT"
@@ -21,6 +21,7 @@ classifiers = [
 ]
 
 [project.urls]
+Changelog = "https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/CHANGELOG.md"
 Source = "https://github.com/mariolqn/Cloudflare-Images-Migrator"
 Issues = "https://github.com/mariolqn/Cloudflare-Images-Migrator/issues"
 

@@ -1,2 +1,2 @@
-include main.py config.yaml.example requirements.txt
+include CHANGELOG.md main.py config.yaml.example requirements.txt
 recursive-include tests *.py

@@ -9,21 +9,21 @@ A public migration changes just the URL. The rest of the document stays byte-for
 +<img src="https://imagedelivery.net/<account-hash>/<image-id>/public" alt="Fishing boats at sunrise" loading="lazy">
 ```
 
-**Private photos?** [Use signed delivery](#private-photos) to write stable application routes and generate short-lived links when a viewer opens the page.
+**Private photos?** [Use signed delivery](https://github.com/mariolqn/Cloudflare-Images-Migrator#private-photos) to write stable application routes and generate short-lived links when a viewer opens the page.
 
 ## Quick start
 
-This README covers the 2.x development version in this repository. Install from the checkout with Python 3.11 or later. The [1.x package on PyPI](https://pypi.org/project/cloudflare-images-migrator/) has a different CLI.
+Use Python 3.11 or later. If you are upgrading from 1.x, read the [migration notes](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/v2.0.0/CHANGELOG.md) before running existing scripts.
 
 ```sh
-git clone https://github.com/mariolqn/Cloudflare-Images-Migrator.git
-cd Cloudflare-Images-Migrator
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install .
+python -m pip install "cloudflare-images-migrator==2.0.0"
 
 cf-images-migrate ../site --verbose
 ```
+
+You can also download the wheel from the [GitHub release](https://github.com/mariolqn/Cloudflare-Images-Migrator/releases/tag/v2.0.0) and install it with `python -m pip install ./cloudflare_images_migrator-2.0.0-py3-none-any.whl`.
 
 On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. Both `cloudflare-images-migrator` and `cf-images-migrate` run the same command.
 
@@ -100,7 +100,7 @@ cf-images-migrate ../site --web-root public --file-types html,css,tsx --exclude-
 # Preview an external origin. Repeat --allow-host for each trusted host.
 cf-images-migrate ../site --allow-host static.example.org --verbose
 
-# Load explicit YAML settings. CLI options take precedence.
+# From a checkout, load the example settings. CLI options take precedence.
 cf-images-migrate ../site --config-file config.yaml.example
 ```
 
@@ -110,7 +110,7 @@ cf-images-migrate ../site --config-file config.yaml.example
 - **Optional processing** includes `--allow-svg` for a restricted subset of static local artwork and `--optimization-level balanced` for smaller uploads. JPEG and WebP re-encoding can be lossy. The tool never flattens animations or overwrites the local image.
 - **Limits** are 10 MB per image, 1 MB per SVG, 12,000 pixels per dimension, 40 MP per frame, 100 MP total and 1,000 frames. Text files are limited to 8 MB. ZIPs must use stored or deflated entries with at most 20,000 members and 512 MB compressed and expanded. See [Cloudflare's limits](https://developers.cloudflare.com/images/get-started/limits/).
 
-Run `cf-images-migrate --help` for the complete option list or start with [config.yaml.example](config.yaml.example). Configuration files cannot enable uploads or contain credentials.
+Run `cf-images-migrate --help` for the complete option list or start with [config.yaml.example](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/v2.0.0/config.yaml.example). Configuration files cannot enable uploads or contain credentials.
 
 ## Performance and recovery
 
@@ -141,6 +141,8 @@ In-place runs save changed documents in a sibling `.cf-images-backup-*` director
 ## Development
 
 ```sh
+git clone https://github.com/mariolqn/Cloudflare-Images-Migrator.git
+cd Cloudflare-Images-Migrator
 python -m pip install -e '.[dev]'
 ruff check .
 ruff format --check .
@@ -150,4 +152,4 @@ python -m build
 
 The tests use temporary projects and an in-memory HTTP transport. They require no account or network access.
 
-[MIT license](LICENSE) · Independent project by Mario Lemos Quirino Neto
+[MIT license](https://github.com/mariolqn/Cloudflare-Images-Migrator/blob/main/LICENSE) · Independent project by Mario Lemos Quirino Neto
